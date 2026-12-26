@@ -2,7 +2,7 @@
 const demo = (() => {
   const SIZES = [[320, 240], [640, 480], [800, 600], [1024, 768], [1280, 720], [1600, 1200]], SPEED = [15, 15, 15, 7.5, 7.2, 5.8];  // pictures/s measured on the board
   const value = Object.fromEntries(CONTROLS.map(c => [c.name, c.value])), started = Date.now();
-  let name = 'esp32cam', timer, last, kb = 24;
+  let name = 'esp32cam', timer, last, kb = 24, dark = false;
   const canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
 
   function room(pen, t) {  // drawn on a 800x600 grid
@@ -27,10 +27,17 @@ const demo = (() => {
     const b = pen.createRadialGradient(x - 12, 475 - hop, 5, x, 485 - hop, 38); b.addColorStop(0, '#ffb38a'); b.addColorStop(1, '#e0521c'); pen.fillStyle = b; pen.beginPath(); pen.arc(x, 485 - hop, 36, 0, 7); pen.fill();
   }
 
+  let grain;  // what a small sensor shows when it has to amplify a dark room
+  function noise(pen, w, h, strength) {
+    if (!grain) { grain = document.createElement('canvas'); grain.width = grain.height = 256; const p = grain.getContext('2d'), d = p.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } p.putImageData(d, 0, 0); }
+    pen.save(); pen.globalAlpha = strength; pen.globalCompositeOperation = 'overlay'; const x = Math.random() * 256, y = Math.random() * 256; pen.translate(-x, -y); pen.fillStyle = pen.createPattern(grain, 'repeat'); pen.fillRect(0, 0, w + 256, h + 256); pen.restore();
+  }
+
   function draw(size = value.size) {
     const [w, h] = SIZES[size]; canvas.width = w; canvas.height = h;
     const v = value, light = v.auto_exposure ? 1 + v.exposure_level * .12 + (v.night ? .1 : 0) : Math.min(2.2, .25 + v.exposure / 400);
-    const look = [`brightness(${light * (v.auto_gain ? 1 : .8 + v.gain / 25) * (1 + v.brightness * .15)})`, `contrast(${1 + v.contrast * .18})`, `saturate(${1 + v.saturation * .35})`,
+    const room_light = dark ? Math.min(.95, .16 * (v.night ? 2.2 : 1) * (v.auto_gain ? 1 + v.gain_limit * .35 : 1)) : 1;
+    const look = [`brightness(${room_light * light * (v.auto_gain ? 1 : .8 + v.gain / 25) * (1 + v.brightness * .15)})`, `contrast(${1 + v.contrast * .18})`, `saturate(${1 + v.saturation * .35})`,
       ['', 'invert(1)', 'grayscale(1)', 'sepia(1) hue-rotate(-40deg) saturate(2)', 'sepia(1) hue-rotate(60deg) saturate(2)', 'sepia(1) hue-rotate(170deg) saturate(2)', 'sepia(1)'][v.effect]];
     pen.save();
     pen.translate(v.hmirror ? w : 0, v.vflip ? h : 0); pen.scale(v.hmirror ? -1 : 1, v.vflip ? -1 : 1);
@@ -42,6 +49,7 @@ const demo = (() => {
       room(own, (Date.now() - started) / 1000); pen.drawImage(scene, 0, 0);
     }
     pen.restore();
+    if (dark && !v.test_pattern) noise(pen, w, h, room_light * .3);
     if (!v.test_pattern) { const tint = ['', 'rgba(255,190,90,.12)', 'rgba(255,170,60,.18)', 'rgba(90,150,255,.14)', 'rgba(70,120,255,.2)'][v.light]; if (tint) { pen.fillStyle = tint; pen.fillRect(0, 0, w, h); } }
     return new Promise(done => canvas.toBlob(done, 'image/jpeg', Math.max(.05, 1 - v.q / 66)));
   }
@@ -67,5 +75,13 @@ const demo = (() => {
       next(); timer = setInterval(next, 1000 / SPEED[value.size]);
     },
     stop() { clearInterval(timer); timer = 0; },
+    extras() {  // only in the demo: a room light to switch off, and a clear sign that a button did something
+      const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, presets = [...document.querySelectorAll('[data-preset]')], mark = b => presets.forEach(x => x.setAttribute('aria-pressed', x === b));
+      const lamp = $('lamp'); lamp.onclick = () => { dark = !dark; lamp.textContent = dark ? 'Switch the room light on' : 'Switch the room light off'; if (dark) hold('The light is off. Press Dark room and watch the camera adjust.', 7000); };
+      presets.forEach(b => b.addEventListener('click', () => { mark(b); if (dark && b.dataset.preset === 'dark') hold('Longer exposure and more gain: you can see again, with some grain.', 7000); }));
+      document.querySelector('aside').addEventListener('change', e => { if (e.isTrusted) mark(); }); mark(presets[0]);
+      const saveFile = download; window.download = (blob, file) => { saveFile(blob, file); hold('Saved to your downloads: ' + file, 5000); };
+      for (const id of ['photo', 'full']) $(id).addEventListener('click', () => calm || document.querySelector('.finder').animate([{ filter: 'brightness(3)' }, { filter: 'none' }], { duration: 380, easing: 'ease-out' }));
+    },
   };
 })();

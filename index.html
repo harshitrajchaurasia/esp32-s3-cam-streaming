@@ -20,8 +20,8 @@ summary{cursor:pointer;font-weight:600}
 .off{opacity:.45}
 </style><link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css"></head><body>
 <header><h1>Wi-Fi camera</h1>
-<p><b>This is a demo, not your camera.</b> Your browser draws the picture, and every button and slider works. <a href="https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming">About this project</a><br><a href="#install">Have the board? Set up your own camera</a></p></header>
-<main><div class="finder"><img id="video" alt="Live camera picture"></div>
+<p>A small camera board serves this page over your own Wi-Fi: live video, photos and recording. <b>This is a demo</b>, so your browser draws the room and you can try the buttons without a board. <a href="https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming">About this project</a>, or <a href="#install">set up your own camera</a>.</p></header>
+<div class="kit"><main><div class="finder"><img id="video" alt="Live camera picture"><button id="lamp" class="quiet">Switch the room light off</button></div>
 <p id="info" role="status">Connecting...</p>
 <button id="photo">Photo</button><button id="full">Full-size photo</button><button id="record">Record</button>
 <button id="big" class="quiet">Full screen</button><button id="play" class="quiet">Reload video</button></main>
@@ -36,7 +36,7 @@ summary{cursor:pointer;font-weight:600}
 <button id="savepass">Save password</button><button id="nopass" class="quiet">Remove password</button>
 <label>Update from file (needs a password first) <input type="file" id="file" accept=".bin"></label><button id="update">Update</button>
 <p><button id="defaults" class="quiet">Reset picture settings</button><button id="restart" class="quiet">Restart</button><button id="forget" class="quiet">Forget Wi-Fi</button></p>
-</details></aside>
+</details></aside></div>
 <section class="note" id="install">
 <h2>Set up your own camera</h2>
 <ol>
@@ -193,7 +193,8 @@ async function start() {
   setInterval(status, 5000);
 }
 start();
-</script><script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js"></script>
+</script><script>demo.extras()</script>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js"></script>
 <script>
 document.getElementById('mine').onsubmit = e => {
   e.preventDefault();

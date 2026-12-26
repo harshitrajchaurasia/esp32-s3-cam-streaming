@@ -30,7 +30,7 @@ manifest = {"name": "ESP32-S3 CAM app", "version": version, "new_install_improv_
 
 REPO = "https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming"
 HEAD = f"""<header><h1>Wi-Fi camera</h1>
-<p><b>This is a demo, not your camera.</b> Your browser draws the picture, and every button and slider works. <a href="{REPO}">About this project</a><br><a href="#install">Have the board? Set up your own camera</a></p></header>"""
+<p>A small camera board serves this page over your own Wi-Fi: live video, photos and recording. <b>This is a demo</b>, so your browser draws the room and you can try the buttons without a board. <a href="{REPO}">About this project</a>, or <a href="#install">set up your own camera</a>.</p></header>"""
 NOTE = f"""<section class="note" id="install">
 <h2>Set up your own camera</h2>
 <ol>
@@ -62,9 +62,9 @@ swap("$('video').removeAttribute('src')", "demo.stop()")
 swap("<title>ESP32 camera</title>", "<title>ESP32 camera, live demo</title>")
 swap('<link rel="icon" href="data:,">', """<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315181c'/><circle cx='15' cy='17' r='10' fill='%23c9ced5'/><circle cx='15' cy='17' r='6' fill='%2315181c'/><circle cx='27' cy='6' r='2.5' fill='%23d3202b'/></svg>">""")
 swap("</head>", '<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css"></head>')
-swap("<main>", HEAD + "\n<main>")
-swap('<img id="video" alt="Live camera picture">', '<div class="finder"><img id="video" alt="Live camera picture"></div>')
-swap("</aside>", "</aside>\n" + NOTE)
-swap("</body>", OPEN + "</body>")
+swap("<main>", HEAD + "\n<div class=\"kit\"><main>")
+swap('<img id="video" alt="Live camera picture">', '<div class="finder"><img id="video" alt="Live camera picture"><button id="lamp" class="quiet">Switch the room light off</button></div>')
+swap("</aside>", "</aside></div>\n" + NOTE)
+swap("</body>", "<script>demo.extras()</script>\n" + OPEN + "</body>")
 swap("<script>", f"<script>window.CONTROLS = {json.dumps(controls)}; window.VERSION = {json.dumps(version)};</script>\n<script src=\"demo.js\"></script>\n<script>")
 Path(__file__).with_name("index.html").write_text(page, encoding="utf-8", newline="\n")
