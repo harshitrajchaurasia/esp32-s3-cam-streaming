@@ -68,4 +68,6 @@ Change `APP_VERSION`, add to `CHANGELOG.md`, commit, then:
 python tools/make_release.py <path to arduino-cli> release
 ```
 
-It builds from the last commit, not from your folder, and stops if your own Wi-Fi details end up in a file.
+The demo page with its install button lives in the `gh-pages` branch. Run `python build.py <path to camera_app> <the full .bin file>` there after each release.
+
+The release script builds from the last commit, not from your folder, and stops if your own Wi-Fi details end up in a file.

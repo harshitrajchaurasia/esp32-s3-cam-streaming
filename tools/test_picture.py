@@ -38,12 +38,15 @@ steps = [dict(brightness=2), dict(brightness=-2), dict(contrast=2), dict(contras
 try:
     for s in steps:
         slow = 2.5 if set(s) & {"night", "gain_limit", "exposure_level", "white_balance", "light"} else 0.6
-        settle = 6 if set(s) & {"night", "test_pattern", "size"} else slow  # automatic exposure has to find its way back
         put(**s)
         changed = shot(slow)
         put(**{k: before[k] for k in s})
-        after = shot(settle)
-        drift = abs(after.mean((0, 1)) - first.mean((0, 1))).max()
+        t0 = time.time()
+        while True:  # automatic exposure and colour need up to a quarter of a minute to find their way back
+            after = shot()
+            drift = abs(after.mean((0, 1)) - first.mean((0, 1))).max()
+            if drift <= 12 or time.time() - t0 > 15:
+                break
         first = after  # light and automatic colour drift slowly, so compare with the picture just before
         failed += drift > 12
         print(f"{' '.join(f'{k}={v}' for k, v in s.items()):34}", text(changed), "" if drift <= 12 else f"  NOT BACK, off by {drift:.0f}", flush=True)

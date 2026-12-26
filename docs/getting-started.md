@@ -4,6 +4,14 @@ This installs the ready-made camera app. No programming needed, about ten minute
 
 You need the board with its camera attached, a USB-C cable that carries data (some only charge), a computer, a phone, and a 2.4 GHz Wi-Fi network.
 
+## The quick way
+
+1. Open the [demo page](https://harshitrajchaurasia.github.io/esp32-s3-cam-streaming/) in Chrome or Edge on a computer.
+2. Connect the socket marked **USB** and press **Install on my board**. This replaces everything on the board. For a backup first, do steps 1 to 4 below.
+3. Continue with [step 6](#6-connect-it-to-your-wi-fi).
+
+If that doesn't work, or you prefer commands, follow all the steps.
+
 ## 1. Plug it in
 
 The board has two USB-C sockets. Use the one marked **USB**. It needs no driver on Windows 10 or 11.
