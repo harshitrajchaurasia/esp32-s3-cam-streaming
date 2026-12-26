@@ -4,7 +4,7 @@ Everything I worked out about the Edgehax ESP32-S3 CAM (N16R8, OV2640): a ready-
 
 ![The camera page, showing the sensor's built-in test pattern](docs/images/camera-page.png)
 
-**[Try the demo or install it from your browser](https://harshitrajchaurasia.github.io/esp32-s3-cam-streaming/)**. The demo runs without a board.
+**[Try the demo or install it from your browser](https://esp32-cam.saakura.dev/)**. The demo runs without a board, and below it the speed-up from this write-up plays at its measured rate.
 
 ## What the app does
 
