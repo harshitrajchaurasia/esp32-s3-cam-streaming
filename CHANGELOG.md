@@ -1,5 +1,12 @@
 # Changes
 
+## 1.1.0
+
+- Desktop program for Windows, Linux and macOS, and the same as one Python file. It installs the app on a board and takes photos, videos, time-lapses and motion pictures
+- `tools/camera.py` has a menu when started without a command
+- Install button on the demo page
+- The firmware itself is the same as 1.0.0, apart from its version number
+
 ## 1.0.0
 
 First release of the camera app.

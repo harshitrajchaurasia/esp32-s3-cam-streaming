@@ -1,0 +1,84 @@
+# Builds the desktop program for Windows, Linux and macOS, tests each one, and adds them to a release.
+# Start it by hand, see docs/releasing.md: gh workflow run programs.yml -f tag=v1.1.0
+# Without a tag it only builds and tests. The files are then under "Artifacts" of the run.
+name: Desktop programs
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release to add the programs to, for example v1.1.0
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: windows-latest, name: windows-x64}
+          - {os: ubuntu-22.04, name: linux-x64}
+          - {os: ubuntu-22.04-arm, name: linux-arm64}
+          - {os: macos-15, name: macos-apple-silicon}
+          - {os: macos-15-intel, name: macos-intel}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+      - run: pip install -r tools/requirements.txt pyinstaller
+      - name: Test the Python file
+        run: python tools/test_camera_tool.py python tools/camera.py
+      - name: Build
+        run: pyinstaller --onefile --name esp32-s3-cam --collect-all esptool tools/camera.py
+      - name: Test the program
+        run: python tools/test_camera_tool.py dist/esp32-s3-cam
+      - name: Pack
+        run: |
+          mkdir out
+          if [ "$RUNNER_OS" = Windows ]; then
+            mv dist/esp32-s3-cam.exe "out/esp32-s3-cam-${{ matrix.name }}.exe"
+          else
+            tar -czf "out/esp32-s3-cam-${{ matrix.name }}.tar.gz" -C dist esp32-s3-cam  # keeps the file runnable
+          fi
+          ls -l out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.name }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    if: inputs.tag != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect the programs and the firmware that is already in the release
+        run: |
+          mkdir files
+          gh run download "$GITHUB_RUN_ID" --dir parts
+          mv parts/*/* files/
+          cp tools/camera.py files/esp32-s3-cam.py
+          gh release download "$TAG" --dir files --pattern '*.bin'
+      - name: Add them to the release, with new checksums
+        run: |
+          cd files
+          sha256sum esp32-s3-cam* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$TAG" --clobber *

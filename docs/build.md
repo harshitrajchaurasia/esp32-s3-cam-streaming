@@ -56,18 +56,11 @@ They need a real board on the network.
 |---|---|
 | `python tools/test_app.py <address>` | Every setting, photos, three viewers, a viewer that stops reading, protection against other websites |
 | `python tools/test_app.py <address> --device update.bin` | Also password and update. Restarts the board and installs that file |
+| `python tools/test_camera_tool.py python tools/camera.py` | The desktop program, with a pretend camera. No board needed |
 | `python tools/test_picture.py <address>` | That each setting really changes the picture, and goes back |
 | `python tools/record_stream.py <address> out 10 "size=svga&q=12"` | Speed, gaps between pictures, damaged pictures |
 | `python tools/count_lines.py out/*` | Thin horizontal lines in a recording |
 
 ## Making a release
 
-Change `APP_VERSION`, add to `CHANGELOG.md`, commit, then:
-
-```
-python tools/make_release.py <path to arduino-cli> release
-```
-
-The demo page with its install button lives in the `gh-pages` branch. Run `python build.py <path to camera_app> <the full .bin file>` there after each release.
-
-The release script builds from the last commit, not from your folder, and stops if your own Wi-Fi details end up in a file.
+See [Making a release](releasing.md).

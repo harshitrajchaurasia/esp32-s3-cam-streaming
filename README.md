@@ -22,11 +22,13 @@ Everything I worked out about the Edgehax ESP32-S3 CAM (N16R8, OV2640): a ready-
 | I want to... | Go to |
 |---|---|
 | Install the camera app | [Getting started](docs/getting-started.md) |
+| Use it from Windows, Linux or a Mac | [Desktop program](docs/desktop.md) |
 | Know what a button or setting does | [Using the app](docs/using-the-app.md) |
 | Get pictures into Python, OpenCV, VLC or Home Assistant | [Connecting other programs](docs/api.md) |
 | Know which pins the camera uses and which are free | [The board](docs/hardware.md) |
 | Find schematics, pinouts and datasheets | [Links](docs/hardware.md#schematics-pinouts-and-datasheets) |
 | Write my own sketch or change the app | [Building from source](docs/build.md) |
+| Publish my own release | [Making a release](docs/releasing.md) |
 | Fix a problem | [Troubleshooting](TROUBLESHOOTING.md) |
 | Read how the slow video was tracked down | [Whitepaper](docs/whitepaper.md) |
 
@@ -47,7 +49,7 @@ Use a 12 MHz camera clock if Wi-Fi is on, or 8 MHz to be safest. The usual 20 MH
 | `camera_app/` | The camera app |
 | `examples/camera_basics/` | The smallest working camera sketch, to start your own project from |
 | `usb_photo_capture/` | One photo over the USB cable, no Wi-Fi. Good for checking a new board |
-| `tools/camera.py` | Photos, video files, time-lapse and motion detection from a computer |
+| `tools/camera.py` | The desktop program: install, photos, video files, time-lapse and motion detection |
 | `tools/` (the rest) | The tests and measuring tools I used |
 | `wifi_speed_test/`, `camera_bus_probe/` | Diagnosis sketches |
 | `docs/` | The guides |

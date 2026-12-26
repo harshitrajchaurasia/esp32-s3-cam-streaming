@@ -17,7 +17,7 @@
 #include "secrets.h"  // optional, saves the setup step while developing. See secrets.example.h
 #endif
 
-#define APP_VERSION "1.0.0"
+#define APP_VERSION "1.1.0"
 static const char SETUP_WIFI[] = "ESP32-CAM-Setup";
 static const int BOOT_BUTTON = 0;
 static const int MAX_VIEWERS = 3;

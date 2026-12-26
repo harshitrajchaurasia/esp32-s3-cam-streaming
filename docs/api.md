@@ -35,7 +35,7 @@ curl -u admin:yourpassword http://esp32cam.local/status
 
 ## Python
 
-`tools/camera.py` does the common jobs (`pip install opencv-python numpy`):
+`tools/camera.py` does the common jobs (`pip install opencv-python numpy`). It also comes as a [program without Python](desktop.md):
 
 ```
 python tools/camera.py esp32cam.local photo picture.jpg --full

@@ -10,7 +10,9 @@ You need the board with its camera attached, a USB-C cable that carries data (so
 2. Connect the socket marked **USB** and press **Install on my board**. This replaces everything on the board. For a backup first, do steps 1 to 4 below.
 3. Continue with [step 6](#6-connect-it-to-your-wi-fi).
 
-If that doesn't work, or you prefer commands, follow all the steps.
+No Chrome or Edge? The [desktop program](desktop.md) does the same with number 1 in its menu.
+
+If you prefer commands, follow all the steps.
 
 ## 1. Plug it in
 
