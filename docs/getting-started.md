@@ -53,7 +53,7 @@ Keep that file to yourself. A flash backup can contain saved Wi-Fi passwords.
 Download `esp32-s3-cam-v...-full.bin` from the [Releases page](../../../releases), then:
 
 ```
-python -m esptool --port COM10 write-flash 0 esp32-s3-cam-v1.0.0-full.bin
+python -m esptool --port COM10 write-flash 0 esp32-s3-cam-v1.1.0-full.bin
 ```
 
 This replaces everything on the board, including saved settings.
