@@ -50,8 +50,68 @@ summary{cursor:pointer;font-weight:600}
 <li>Back on your home Wi-Fi: <form id="mine"><input type="text" id="address" value="esp32cam.local" aria-label="Address of your camera" autocapitalize="off" spellcheck="false" required><button>Open my camera</button></form>
 <small>If that name doesn't work, enter the camera's number address. Your router lists it.</small></li>
 </ol></section>
+<div class="story">
+<section class="housing" id="speed" aria-labelledby="speed-h">
+<h2 id="speed-h">From one picture a second to fifteen</h2>
+<p>A stock-style stream on this board runs at 1 to 5 pictures a second, even with a strong Wi-Fi signal. I measured why. Both screens below play at the rate I measured.</p>
+<div class="pair">
+<figure><div class="tv" data-fps="1.4"><i class="sweep"></i><span class="count">0</span></div><figcaption><b>1.4</b> pictures/s <small>My first stream: 20 MHz camera clock, stock settings, 640x480</small></figcaption></figure>
+<figure><div class="tv" data-fps="15.3"><i class="sweep"></i><span class="count">0</span></div><figcaption><b>15.3</b> pictures/s <small>The app now: 12 MHz clock, larger send window, 800x600, 10 minutes on a phone charger</small></figcaption></figure>
+</div>
+</section>
+<section class="panel" id="fixes" aria-labelledby="fixes-h">
+<h2 id="fixes-h">Three things made the difference</h2>
+<ol class="fixes">
+<li><b>A slower camera clock</b> The usual 20 MHz disturbed Wi-Fi on this board: pinging it took 175 ms, against 2 ms for the router. 12 MHz was the fastest clock that stayed steady in my tests, and when a picture takes far too long to send, the app drops to 8 MHz by itself and tries again later.</li>
+<li><b>A bigger send window</b> The Arduino core lets one connection have only 5,744 bytes in flight, so the board kept waiting for replies. Raising it to about 23 KB took 800x600 from 6.9 to 10.0 pictures a second at the same clock.</li>
+<li><b>No waiting on silent connections</b> Browsers open spare connections that send nothing, and the web server waited 5 seconds on each. With three of them, a simple request took 14.8 seconds. Now it moves on after half a second: 1.3 seconds.</li>
+</ol>
+</section>
+<section class="panel" id="clock" aria-labelledby="clock-h">
+<h2 id="clock-h">Why 12 MHz</h2>
+<p>With the bigger window, a faster clock helps until it falls off a cliff. Pictures a second at 800x600:</p>
+<ol class="bars" aria-label="Pictures per second by camera clock: 8 MHz 10.0, 10 MHz 12.2, 12 MHz 15.4, 13 MHz 16.7, 14 MHz 18.0, 16 MHz 7.9, 20 MHz 5.8"><li class="b" style="--v:0.556"><span>10.0</span><i></i><b>8 MHz</b></li><li class="b" style="--v:0.678"><span>12.2</span><i></i><b>10 MHz</b></li><li class="b pick" style="--v:0.856"><span>15.4</span><i></i><b>12 MHz</b></li><li class="b" style="--v:0.928"><span>16.7</span><i></i><b>13 MHz</b></li><li class="b" style="--v:1.000"><span>18.0</span><i></i><b>14 MHz</b></li><li class="b one" style="--v:0.439"><span>7.9</span><i></i><b>16 MHz</b></li><li class="b one" style="--v:0.322"><span>5.8</span><i></i><b>20 MHz</b></li></ol>
+<p class="small">13 and 14 MHz are a little faster, but they sit closer to where it falls apart, so the app uses 12. The 16 and 20 MHz bars are single runs.</p>
+</section>
+<section class="panel" id="limits" aria-labelledby="limits-h">
+<h2 id="limits-h">What I have not solved</h2>
+<ul class="open">
+<li>Some pictures have thin horizontal lines: 16% of 824 on laptop USB, 36% of 283 on a phone charger.</li>
+<li>Spells of bad Wi-Fi come and go. The board lost packets even with the camera never started, so the clock is not the whole story.</li>
+<li>All of it was measured on one board, one router, one room. <a href="https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming/blob/main/docs/whitepaper.md">The full write-up</a> has every table.</li>
+</ul>
+</section>
+<section class="panel" id="pins" aria-labelledby="pins-h">
+<h2 id="pins-h">Building your own sketch?</h2>
+<p>Most guides for S3 camera boards use XCLK 15, SDA 4, SCL 5. On this board that fails with error <code>0x106</code>. These pins work, and use a 12 MHz clock if Wi-Fi is on:</p>
+<ul class="pins"><li><b>XCLK</b>40</li><li><b>SDA</b>17</li><li><b>SCL</b>18</li><li><b>D0</b>13</li><li><b>D1</b>47</li><li><b>D2</b>14</li><li><b>D3</b>3</li><li><b>D4</b>12</li><li><b>D5</b>42</li><li><b>D6</b>41</li><li><b>D7</b>39</li><li><b>VSYNC</b>21</li><li><b>HREF</b>38</li><li><b>PCLK</b>11</li></ul>
+</section>
+<section class="end" id="contact" aria-labelledby="end-h">
+<h2 id="end-h">Rather have it built for you?</h2>
+<p>I build software for small devices like this one, and measure until it is fast and steady.</p>
+<a class="cta" href="https://harshit.saakura.dev">See my work</a>
+</section>
+</div>
 <script>window.CONTROLS = [{"name": "size", "label": "Size", "min": 0, "max": 5, "value": 2, "advanced": false, "options": ["320x240", "640x480", "800x600 (smooth)", "1024x768", "1280x720 (detail)", "1600x1200 (slow)"]}, {"name": "q", "label": "JPEG quality: lower is better but slower", "min": 5, "max": 63, "value": 12, "advanced": false}, {"name": "brightness", "label": "Brightness", "min": -2, "max": 2, "value": 0, "advanced": false}, {"name": "contrast", "label": "Contrast", "min": -2, "max": 2, "value": 0, "advanced": false}, {"name": "saturation", "label": "Colour strength", "min": -2, "max": 2, "value": 0, "advanced": false}, {"name": "light", "label": "Light", "min": 0, "max": 4, "value": 0, "advanced": false, "options": ["Automatic", "Sunny", "Cloudy", "Office", "Home"]}, {"name": "effect", "label": "Effect", "min": 0, "max": 6, "value": 0, "advanced": false, "options": ["None", "Negative", "Black and white", "Red tint", "Green tint", "Blue tint", "Sepia"]}, {"name": "hmirror", "label": "Mirror left-right", "min": 0, "max": 1, "value": 0, "advanced": false}, {"name": "vflip", "label": "Flip top-bottom", "min": 0, "max": 1, "value": 0, "advanced": false}, {"name": "auto_exposure", "label": "Automatic exposure", "min": 0, "max": 1, "value": 1, "advanced": true}, {"name": "exposure_level", "label": "Automatic exposure: darker or lighter", "min": -2, "max": 2, "value": 0, "advanced": true}, {"name": "night", "label": "Night mode: longer exposure", "min": 0, "max": 1, "value": 0, "advanced": true}, {"name": "exposure", "label": "Manual exposure", "min": 0, "max": 1200, "value": 300, "advanced": true}, {"name": "auto_gain", "label": "Automatic gain", "min": 0, "max": 1, "value": 1, "advanced": true}, {"name": "gain_limit", "label": "Automatic gain limit", "min": 0, "max": 6, "value": 0, "advanced": true, "options": ["2x", "4x", "8x", "16x", "32x", "64x", "128x"]}, {"name": "gain", "label": "Manual gain: higher is brighter and grainier", "min": 0, "max": 30, "value": 0, "advanced": true}, {"name": "white_balance", "label": "Automatic white balance", "min": 0, "max": 1, "value": 1, "advanced": true}, {"name": "lens_fix", "label": "Lens shading correction", "min": 0, "max": 1, "value": 1, "advanced": true}, {"name": "black_pixels", "label": "Repair black pixels", "min": 0, "max": 1, "value": 0, "advanced": true}, {"name": "white_pixels", "label": "Repair white pixels", "min": 0, "max": 1, "value": 1, "advanced": true}, {"name": "test_pattern", "label": "Test pattern (colour bars)", "min": 0, "max": 1, "value": 0, "advanced": true}, {"name": "xclk", "label": "Camera clock in MHz: 8 is safest, 12 is faster", "min": 5, "max": 20, "value": 12, "advanced": true}]; window.VERSION = "1.1.0";</script>
 <script src="demo.js"></script>
+<script>
+// both screens tick at the measured rate; parts rise in once as they scroll into view
+document.documentElement.classList.add('js');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), {threshold: .25});
+document.querySelectorAll('.story section').forEach(s => seen.observe(s));
+document.querySelectorAll('.tv').forEach(tv => {
+  const n = tv.querySelector('.count'), line = tv.querySelector('.sweep'), start = performance.now();
+  if (calm) { n.textContent = tv.dataset.fps + ' a second'; return; }
+  let shown = -1;
+  const tick = now => {  // a new picture only when the measured rate says one has arrived
+    const f = Math.floor((now - start) / 1000 * tv.dataset.fps);
+    if (f !== shown) { shown = f; n.textContent = 'picture ' + f; line.style.left = (((now - start) / 2000) % 1 * 100).toFixed(1) + '%'; }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+});
+</script>
 <script>
 const $ = id => document.getElementById(id), inputs = {};
 let busy = false;  // true while a message should stay on screen
