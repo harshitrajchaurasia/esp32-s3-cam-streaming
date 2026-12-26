@@ -1,0 +1,16 @@
+{
+  "name": "ESP32-S3 CAM app",
+  "version": "1.0.0",
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "esp32-s3-cam-v1.0.0-full.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}

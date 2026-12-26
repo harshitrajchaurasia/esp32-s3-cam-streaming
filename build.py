@@ -1,6 +1,8 @@
-"""Makes index.html from the real camera page. Usage: python build.py path/to/camera_app"""
+"""Makes index.html from the real camera page, and puts the firmware next to it for the install button.
+Usage: python build.py path/to/camera_app path/to/esp32-s3-cam-v...-full.bin"""
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -16,6 +18,39 @@ for m in re.finditer(r'\{"(\w+)", "([^"]+)", (-?\d+), (\d+),(.*?)(true|false)\},
 assert len(controls) == 22, len(controls)
 version = re.search(r'APP_VERSION "([^"]+)"', code)[1]
 
+image = Path(sys.argv[2])
+assert f"v{version}-full" in image.name, "firmware file and app version differ"
+firmware = Path(__file__).with_name("firmware")
+shutil.rmtree(firmware, ignore_errors=True)
+firmware.mkdir()
+shutil.copy(image, firmware)
+manifest = {"name": "ESP32-S3 CAM app", "version": version, "new_install_improv_wait_time": 0,
+            "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": image.name, "offset": 0}]}]}
+(firmware / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+REPO = "https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming"
+NOTE = f"""<section class="note">
+<p><b>This is a demo, not your camera.</b> Your browser draws the picture, and every button and slider works. <a href="{REPO}">About this project</a></p>
+<p><b>Have the board?</b> Three steps to your own camera:</p>
+<ol>
+<li>Connect the socket marked <b>USB</b> to your computer, then
+<esp-web-install-button manifest="firmware/manifest.json"><button slot="activate">Install on my board</button>
+<span slot="unsupported">open this page in Chrome or Edge on a computer to install from here, or <a href="{REPO}/blob/main/docs/getting-started.md">install it with a command</a>.</span>
+<span slot="not-allowed">open this page over https to install from here.</span></esp-web-install-button>
+<br><small>Only for the ESP32-S3 CAM with 16 MB flash, 8 MB PSRAM and <a href="{REPO}/blob/main/docs/hardware.md#camera-pins">these camera pins</a>. It replaces everything on the board. If the board isn't in the list, hold BOOT, tap RESET, let go of BOOT and try again. Press RESET when it's done.</small></li>
+<li>On your phone, join the Wi-Fi network <b>ESP32-CAM-Setup</b> and choose your home Wi-Fi.</li>
+<li>Back on your home Wi-Fi: <form id="mine"><input type="text" id="address" value="esp32cam.local" aria-label="Address of your camera" autocapitalize="off" spellcheck="false" required><button>Open my camera</button></form>
+<small>If that name doesn't work, enter the camera's number address. Your router lists it.</small></li>
+</ol></section>"""
+OPEN = """<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js"></script>
+<script>
+document.getElementById('mine').onsubmit = e => {
+  e.preventDefault();
+  const host = document.getElementById('address').value.trim().replace(/^https?:\\/\\//, '').split('/')[0];
+  if (host) window.open('http://' + host + '/');  // the camera has no https
+};
+</script>"""
+
 def swap(old, new):
     global page
     assert old in page, old
@@ -24,8 +59,11 @@ def swap(old, new):
 swap("$('video').src = '/stream?t=' + Date.now()", "demo.play($('video'))")
 swap("$('video').removeAttribute('src')", "demo.stop()")
 swap("<title>ESP32 camera</title>", "<title>ESP32 camera, live demo</title>")
-swap("</style>", ".note{flex:1 1 100%;margin:0;padding:10px 16px;background:#1f3147;box-sizing:border-box}.note a{color:#9cf}\n</style>")
-swap("<main>", '<p class="note">This is the page the camera board serves, running without the board. Your browser draws the picture, and every button and slider works. '
-     '<a href="https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming">Read the code</a></p>\n<main>')
+swap("</style>", """.note{flex:1 1 100%;margin:0;padding:10px 16px;background:#1f3147;box-sizing:border-box;line-height:1.5}
+.note a{color:#9cf}.note p{margin:6px 0}.note ol{margin:0;padding-left:22px}.note li{margin:8px 0}
+.note form{display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%}.note input[type=text]{width:200px;margin:4px 0}
+</style>""")
+swap("<main>", NOTE + "\n<main>")
+swap("</body>", OPEN + "</body>")
 swap("<script>", f"<script>window.CONTROLS = {json.dumps(controls)}; window.VERSION = {json.dumps(version)};</script>\n<script src=\"demo.js\"></script>\n<script>")
 Path(__file__).with_name("index.html").write_text(page, encoding="utf-8", newline="\n")
