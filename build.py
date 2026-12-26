@@ -69,7 +69,7 @@ def swap(old, new):
 swap("$('video').src = '/stream?t=' + Date.now()", "demo.play($('video'))")
 swap("$('video').removeAttribute('src')", "demo.stop()")
 swap("<title>ESP32 camera</title>", "<title>ESP32 camera, live demo</title>")
-swap('<link rel="icon" href="data:,">', """<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315181c'/><circle cx='15' cy='17' r='10' fill='%23c9ced5'/><circle cx='15' cy='17' r='6' fill='%2315181c'/><circle cx='27' cy='6' r='2.5' fill='%23d3202b'/></svg>">""")
+swap('<link rel="icon" href="data:,">', """<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2315181c'/><circle cx='30' cy='35' r='16' fill='%23c9ced5'/><circle cx='30' cy='35' r='9' fill='%2315181c'/><circle cx='26.5' cy='31.5' r='2.6' fill='%23fff' opacity='.85'/><circle cx='51' cy='13' r='4.5' fill='%23d3202b'/></svg>">""")
 swap("</head>", '<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css"></head>')
 swap("<main>", HEAD + "\n<div class=\"kit\"><main>")
 swap('<img id="video" alt="Live camera picture">', '<div class="finder"><img id="video" alt="Live camera picture"><button id="lamp" class="quiet">Switch the room light off</button></div>')
