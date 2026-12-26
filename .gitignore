@@ -7,7 +7,14 @@ backup/
 
 # photos and recordings
 *.jpg
-*.png
 *.mp4
 
+# built files
+release/
+
 __pycache__/
+
+# Arduino build output, can contain the Wi-Fi password
+build/
+*.elf
+*.map

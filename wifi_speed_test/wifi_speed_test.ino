@@ -1,5 +1,5 @@
 // Compile with the Wi-Fi details of the stream project, so the password is stored only once:
-//   --build-property "compiler.cpp.extra_flags=-I<full path>/s3_cam/wifi_live_stream"
+//   --build-property "compiler.cpp.extra_flags=-I<full path>/camera_app"
 // Network-only speed test, camera switchable. Commands arrive as one text line on TCP 5001:
 //   C <mhz>        camera on with this clock, 0 = off
 //   T <ms> <win>   send filler bytes for <ms>; win = extra send window in bytes, 0 = stock

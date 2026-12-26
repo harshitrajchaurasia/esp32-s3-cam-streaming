@@ -1,6 +1,6 @@
 # S3 CAM troubleshooting
 
-Board facts and pin table: [README.md](README.md).
+Pins and board facts are in [docs/hardware.md](docs/hardware.md).
 
 ## Quick table
 
@@ -9,9 +9,16 @@ Board facts and pin table: [README.md](README.md).
 | `0x106` `Detected camera not supported` | Wrong pin map (my case), or loose ribbon | Check pins first, then ribbon |
 | `0x105` | Nothing answered on the control bus | Same checks |
 | Init OK but no frame | Data pins wrong or ribbon half seated (not seen here) | Check D0-D7, VSYNC, HREF, PCLK |
-| Stream very slow, ping to board high | Camera clock jamming Wi-Fi | Use XCLK 12 MHz or lower |
+| Stream very slow, ping to board high | Bad Wi-Fi spell, or a fast camera clock | Wait a minute, the app slows the camera clock by itself. If it keeps happening, set the camera clock to 8. See Case 8 |
+| Page says "Wi-Fi is struggling" | The app went down to 8 MHz | Nothing, it tries the faster clock again later |
 | Board will not join Wi-Fi | Name or password wrong, or 5 GHz | Read the network list the board prints |
+| No network called ESP32-CAM-Setup | The camera already knows a Wi-Fi network | Hold BOOT for 5 seconds while it runs |
+| `esp32cam.local` not found | Your device does not know `.local` names | Use the number address from your router or the Serial Monitor |
+| Page asks for a password you forgot | | Hold BOOT for 5 seconds, then set the camera up again |
+| Picture went dark after changing contrast | Driver bug, in sketches that use `set_contrast` | See Case 7 |
+| Board restarts forever, `partition 3 invalid` | Flash size set to 4 MB | Set Flash Size to 16MB and upload again |
 | Stream page stays blank | Board restarted or address changed | Refresh, read the address over serial |
+| Board restarts when you close the Serial Monitor | The `USB` socket resets the chip when a program lets go of the port. Seen with Python on Windows | Nothing, it is back in about 10 seconds |
 | Serial Monitor empty | Wrong USB socket setting | `USB` socket: CDC On Boot Enabled. `UART` socket: Disabled |
 | COM port cannot be opened | Cable moved (port number changed) or another program holds it | List ports, close Serial Monitor |
 | `UART` socket shows as `USB Serial`, error code 28 | CH340 driver missing | Install WCH `CH341SER.EXE` |
@@ -57,18 +64,17 @@ How it was narrowed down:
 
 Measure again any time:
 
-```powershell
-cd wifi_live_stream
-python measure_stream.py COM10 <board-ip> "size=vga&xclk=8" "size=vga&xclk=20"
+```
+python tools/record_stream.py <board-ip> out 10 "size=vga&q=10&xclk=12" "size=vga&q=10&xclk=20"
 ```
 
-A first round of size tests was invalid: an open browser tab held the only viewer slot, so every line still said `vga`. The sketch now lets the newest viewer take over.
+A first round of size tests was invalid: an open browser tab held the only viewer slot, so every line still said `vga`. The app now allows three viewers.
 
 Earlier, smaller fix: `setNoDelay(true)` took the stream from 2.4 to about 5 pictures/s. That was measured before the clock finding, so speed varied between runs.
 
 ## Case 3: Wi-Fi not joining
 
-- The sketch prints the router's reason and the networks the board can see.
+- If it cannot join, the app prints the router's reason and the networks it can see, then opens its setup network.
 - Names are case-sensitive: `MyHome` and `Myhome` are different networks. I lost time to exactly this.
 - The reason `STA_LEAVING` can appear after the sketch itself disconnects to scan. Use the network list.
 - On Windows, `netsh wlan` may need Windows Location permission to list networks. Asking the board is easier.
@@ -84,13 +90,13 @@ Seen 2026-12-26, VGA at 8 MHz, after the board had been running for a long time:
 
 After adding logging and re-uploading (which reboots), about 4.5 minutes of VGA at 8 MHz showed **no** freeze. A later 10-minute run (SVGA, 12 MHz) was clean too, longest gap 190 ms. A reboot may only be hiding it.
 
-The board now prints `Camera gave no picture` or `Slow Wi-Fi send`. If video freezes, the line that appears tells which side stopped:
+The app now restarts the camera when this happens and counts it as "camera restarts" on the page. It also prints `Camera gave no picture` or `Slow Wi-Fi send`. If video freezes, the line that appears tells which side stopped:
 
 ```powershell
 python -m serial.tools.miniterm COM10 115200
 ```
 
-For comparison, a 20 MHz clock makes lag on demand: `Slow Wi-Fi send` up to 2261 ms for a 10 KB picture, 5 pictures/s. Do not use `?xclk=20` when streaming. The setting stays until reboot or another `?xclk=`.
+For comparison, a 20 MHz clock makes lag on demand: `Slow Wi-Fi send` up to 2261 ms for a 10 KB picture, 5 pictures/s. Leave the camera clock at 12 MHz when streaming.
 
 ## Case 5: every size stuck at 90-140 KB/s (solved)
 
@@ -104,11 +110,11 @@ For comparison, a 20 MHz clock makes lag on demand: `Slow Wi-Fi send` up to 2261
 
 - UDP does not wait for replies and reaches about 4 MB/s, so the radio is fine.
 - TCP may only have a set number of unconfirmed bytes on the way (the "window"). The Arduino core is built with 5744, so the board mostly waited.
-- Fix: `growSendWindow()` in `wifi_live_stream.ino` adds 17232 bytes. Same view, 8 MHz: svga 6.9 to 10.0 pictures/s, uxga 2.3 to 4.2. Compare with `?win=0`.
+- Fix: `growSendWindow()` in `camera_app.ino` adds 17232 bytes. Same view, 8 MHz: svga 6.9 to 10.0 pictures/s, uxga 2.3 to 4.2. Compare with `/stream?win=0`.
 - It changes an internal counter of the network library. Measure again after updating the ESP32 core.
 - Then the camera clock was the limit: svga 10.0 (8 MHz), 12.5 (10), 15.4 (12), 16.7 (13), about 17.5 (14, more jitter), 7.9 (16), 5.8 (20).
 
-Seen once, just after boot: single sends of 1.3 and 2.7 s. The network library waits 3 s before its first retry (`LWIP_TCP_RTO_TIME=3000`), so one lost packet early could explain it. Not proven, did not return in later runs.
+Single sends of 1 to 7 s, often just after boot, belong to Case 8.
 
 ## Case 6: thin horizontal lines (open)
 
@@ -118,16 +124,36 @@ Seen once, just after boot: single sends of 1.3 and 2.7 s. The network library w
 - Darker views had more lines. PC power: 31% of pictures at brightness 70-100, 6% at 100-130. Charger: 75% below 70, 29% at 100-130. Views differed here too.
 - Next test: camera fixed, same view and power, pictures taken with Wi-Fi off and then on. That shows whether the board's own radio causes the lines.
 
+## Case 7: picture stays dark after changing contrast (solved)
+
+Average brightness went from 75 to about 15 after setting contrast to 2 and back to 0, and stayed there. All settings were accepted without an error, so only measuring the picture showed it.
+
+Cause: in the OV2640, brightness, contrast, colour strength and effect share registers, and the driver functions `set_brightness`, `set_contrast`, `set_saturation` and `set_special_effect` overwrite each other there. The app writes all four together in `applyLook()`. Check it with `tools/test_picture.py`.
+
+## Case 8: bad Wi-Fi spells (worked around, cause open)
+
+- Video drops below one picture per second, sends take 1 to 7 s, and pings to the board get lost. The router is fine. It can end by itself, once about 50 s after a restart.
+- Measured with UDP packets during one spell: 12 MHz mostly lost over 40%, 8 MHz lost none. But with the camera never started it also lost 37-100%, so the clock is not the only cause.
+- Outside a spell, every clock from 6 to 20 MHz lost 2% or less.
+- Lower transmit power and a 20 MHz wide channel gave no clear improvement.
+- The app drops to 8 MHz when sending stalls, and tries the faster clock again after 2 minutes, then 4, up to 30. `clock` and `clock_drops` in `/status` show it.
+- A viewer that stops reading (a laptop that went to sleep) looks the same to the board. It is dropped after 4 seconds.
+
+## Case 9: page hangs for 5 seconds or more, ping is fine (solved)
+
+The web server in the Arduino core answers one connection at a time and waits 5 seconds for one that sends nothing. Browsers open spare connections like that, and the waits add up: three of them made `/status` take 14.8 s. `CameraServer` in the app moves on after half a second if somebody else is waiting (1.3 s in the same test). Sketches that use `WebServer` directly have this problem too.
+
 ## Diagnostic tools
 
 | Tool | Use |
 |---|---|
 | `usb_photo_capture/` | Proves camera and pins work, no Wi-Fi needed |
 | `camera_bus_probe/` | Asks the camera bus directly, without the driver |
-| `wifi_live_stream/measure_stream.py` | Speed and ping |
+| `tools/test_app.py` | Tests the whole app on a real board |
+| `tools/test_picture.py` | Checks that each setting changes the picture and goes back |
 | `tools/record_stream.py` | Saves every picture, reports speed, gaps, damaged files |
 | `tools/count_lines.py` | Counts moving horizontal lines in a recording |
 | `wifi_speed_test/` | Network speed without pictures, camera on or off |
 | `tools/find_camera_setup.py` | Recover pins from factory firmware |
 
-Still open: 4-second freeze (Case 4), thin horizontal lines (Case 6), microSD untested.
+Still open: 4-second freeze (Case 4), thin horizontal lines (Case 6), cause of the bad Wi-Fi spells (Case 8), microSD.
