@@ -196,6 +196,14 @@ start();
 </script><script>demo.extras()</script>
 <script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js"></script>
 <script>
+// A soft ring around the setup steps when somebody follows a link to them. It fades away completely.
+const steps = document.getElementById('install');
+const point = () => steps.animate([
+  {boxShadow: '0 0 0 3px rgb(28 33 39 / .55), 0 10px 34px rgb(28 33 39 / .28)', backgroundColor: '#fff'},
+  {boxShadow: '0 0 0 3px rgb(28 33 39 / .55), 0 10px 34px rgb(28 33 39 / .28)', backgroundColor: '#fff', offset: .35},
+  {boxShadow: '0 0 0 3px rgb(28 33 39 / 0), 0 10px 34px rgb(28 33 39 / 0)'}], {duration: 1800, easing: 'ease-out'});
+document.querySelectorAll('a[href="#install"]').forEach(a => a.addEventListener('click', point));
+if (location.hash === '#install' && performance.getEntriesByType('navigation')[0]?.type === 'navigate') point();  // link from another page, not a reload
 document.getElementById('mine').onsubmit = e => {
   e.preventDefault();
   const host = document.getElementById('address').value.trim().replace(/^https?:\/\//, '').split('/')[0];

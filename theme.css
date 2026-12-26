@@ -23,7 +23,4 @@ button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-v
 .note { flex: 1 1 100%; box-sizing: border-box; padding: 1.4rem clamp(1.1rem, 3vw, 2rem) 1.6rem; border-radius: 1.6rem; background: var(--shell-light); }
 .note h2 { margin: 0 0 .6rem; font-size: 1.7rem; font-stretch: 75%; } .note ol { max-width: 52rem; margin: 0; padding-left: 1.4rem; } .note li { margin: .7rem 0; } .note li::marker { font-weight: 700; } .note a { color: inherit; font-weight: 600; } .note small { font-size: .95rem; }
 .note button { background: var(--ink); color: #fff; } .note button:hover { background: #3a424c; } .note form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; max-width: 100%; } .note input[type=text] { width: 13rem; margin: 0; }
-/* The section a link jumped to, such as #install, gets a red frame that flashes first and then stays. */
-.note { scroll-margin-top: 1.2rem; } .note:target { outline: 4px solid var(--red); outline-offset: 4px; animation: found 1.2s ease-out; }
-@keyframes found { from { outline-offset: 16px; background: #fff; box-shadow: 0 0 0 20px rgb(211 32 43 / .35); } }
-@media (prefers-reduced-motion: reduce) { .note:target { animation: none; } }
+.note { scroll-margin-top: 1.2rem; }
