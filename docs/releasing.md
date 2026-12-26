@@ -74,6 +74,7 @@ The install button on the demo page has its own copy of the firmware, because br
 ```
 git worktree add ../site gh-pages
 cd ../site
+git pull
 python build.py <path to camera_app> <path to esp32-s3-cam-v1.1.0-full.bin>
 git add -A
 git commit -m "Version 1.1.0"
