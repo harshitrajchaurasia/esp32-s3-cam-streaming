@@ -29,7 +29,8 @@ manifest = {"name": "ESP32-S3 CAM app", "version": version, "new_install_improv_
 (firmware / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 REPO = "https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming"
-HEAD = f"""<header><h1>Wi-Fi camera</h1>
+HEAD = f"""<a class="back" href="https://harshit.saakura.dev/">&larr; Back to portfolio</a>
+<header><h1>Wi-Fi camera</h1>
 <p>A small camera board serves this page over your own Wi-Fi: live video, photos and recording. <b>This is a demo</b>, so your browser draws the room and you can try the buttons without a board. <a href="{REPO}">About this project</a>, or <a href="#install">set up your own camera</a>.</p></header>"""
 NOTE = f"""<section class="note" id="install">
 <h2>Set up your own camera</h2>
