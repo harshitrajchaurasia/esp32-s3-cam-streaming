@@ -36,7 +36,7 @@ NOTE = f"""<section class="note" id="install">
 <ol>
 <li>Connect the socket marked <b>USB</b> to your computer, then
 <esp-web-install-button manifest="firmware/manifest.json"><button slot="activate">Install on my board</button>
-<span slot="unsupported">open this page in Chrome or Edge on a computer to install from here, or <a href="{REPO}/blob/main/docs/getting-started.md">install it with a command</a>.</span>
+<span slot="unsupported">open this page in Chrome or Edge on a computer to install from here, or use the <a href="{REPO}/blob/main/docs/desktop.md">program for Windows, Linux and Mac</a>.</span>
 <span slot="not-allowed">open this page over https to install from here.</span></esp-web-install-button>
 <br><small>Only for the ESP32-S3 CAM with 16 MB flash, 8 MB PSRAM and <a href="{REPO}/blob/main/docs/hardware.md#camera-pins">these camera pins</a>. It replaces everything on the board. If the board isn't in the list, hold BOOT, tap RESET, let go of BOOT and try again. Press RESET when it's done.</small></li>
 <li>On your phone, join the Wi-Fi network <b>ESP32-CAM-Setup</b> and choose your home Wi-Fi.</li>
