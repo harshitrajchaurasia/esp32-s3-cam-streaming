@@ -8,7 +8,7 @@ You need the board with its camera attached, a USB-C cable that carries data (so
 
 The board has two USB-C sockets. Use the one marked **USB**. It needs no driver on Windows 10 or 11.
 
-The other one, marked **UART**, goes through a CH340 chip and may need a driver from its maker, WCH.
+The other one, marked **UART**, goes through a CH340 chip and may need the [driver from its maker, WCH](https://www.wch-ic.com/downloads/CH341SER_EXE.html).
 
 ## 2. Install the flashing tool
 

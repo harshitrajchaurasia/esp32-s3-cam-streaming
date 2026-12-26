@@ -23,6 +23,7 @@ Everything I worked out about the Edgehax ESP32-S3 CAM (N16R8, OV2640): a ready-
 | Know what a button or setting does | [Using the app](docs/using-the-app.md) |
 | Get pictures into Python, OpenCV, VLC or Home Assistant | [Connecting other programs](docs/api.md) |
 | Know which pins the camera uses and which are free | [The board](docs/hardware.md) |
+| Find schematics, pinouts and datasheets | [Links](docs/hardware.md#schematics-pinouts-and-datasheets) |
 | Write my own sketch or change the app | [Building from source](docs/build.md) |
 | Fix a problem | [Troubleshooting](TROUBLESHOOTING.md) |
 | Read how the slow video was tracked down | [Whitepaper](docs/whitepaper.md) |
