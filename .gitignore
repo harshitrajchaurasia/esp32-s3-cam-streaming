@@ -1,0 +1,13 @@
+# Wi-Fi password
+secrets.h
+
+# flash backups can contain saved passwords
+backup/
+*.bin
+
+# photos and recordings
+*.jpg
+*.png
+*.mp4
+
+__pycache__/
