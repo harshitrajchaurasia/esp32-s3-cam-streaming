@@ -2,7 +2,7 @@
 const demo = (() => {
   const SIZES = [[320, 240], [640, 480], [800, 600], [1024, 768], [1280, 720], [1600, 1200]], SPEED = [15, 15, 15, 7.5, 7.2, 5.8];  // pictures/s measured on the board
   const value = Object.fromEntries(CONTROLS.map(c => [c.name, c.value])), started = Date.now();
-  let name = 'esp32cam', timer, last, kb = 0;
+  let name = 'esp32cam', timer, last, kb = 24;
   const canvas = document.createElement('canvas'), pen = canvas.getContext('2d');
 
   function room(pen, t) {  // drawn on a 800x600 grid
@@ -51,7 +51,7 @@ const demo = (() => {
     if (typeof address !== 'string' || !address.startsWith('/')) return real(address, options);
     const url = new URL(address, 'http://camera'), what = url.pathname, q = url.searchParams;
     await new Promise(r => setTimeout(r, 40));
-    if (what === '/status') return answer(JSON.stringify({ version: VERSION, name, ip: '192.168.1.50 (demo)', camera: true, fps: timer ? SPEED[value.size] : 0, kb, viewers: timer ? 1 : 0, signal: -48 - Math.round(Math.random() * 4),
+    if (what === '/status') return answer(JSON.stringify({ version: VERSION, name, ip: '192.168.1.50 (demo)', camera: true, fps: SPEED[value.size], kb, viewers: 1, signal: -48 - Math.round(Math.random() * 4),
       uptime: 5400 + (Date.now() - started) / 1000, camera_restarts: 0, clock: value.xclk, controls: CONTROLS.map(c => ({ ...c, value: value[c.name] })) }));
     if (what === '/set') { const [k, v] = [...q][0]; value[k] = +v; if (k === 'size' && timer) demo.play(demo.img); return answer('ok'); }
     if (what === '/photo') return answer(await draw(q.has('full') ? 5 : value.size));

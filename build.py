@@ -29,9 +29,10 @@ manifest = {"name": "ESP32-S3 CAM app", "version": version, "new_install_improv_
 (firmware / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 REPO = "https://github.com/harshitrajchaurasia/esp32-s3-cam-streaming"
-NOTE = f"""<section class="note">
-<p><b>This is a demo, not your camera.</b> Your browser draws the picture, and every button and slider works. <a href="{REPO}">About this project</a></p>
-<p><b>Have the board?</b> Three steps to your own camera:</p>
+HEAD = f"""<header><h1>Wi-Fi camera</h1>
+<p><b>This is a demo, not your camera.</b> Your browser draws the picture, and every button and slider works. <a href="{REPO}">About this project</a><br><a href="#install">Have the board? Set up your own camera</a></p></header>"""
+NOTE = f"""<section class="note" id="install">
+<h2>Set up your own camera</h2>
 <ol>
 <li>Connect the socket marked <b>USB</b> to your computer, then
 <esp-web-install-button manifest="firmware/manifest.json"><button slot="activate">Install on my board</button>
@@ -59,11 +60,11 @@ def swap(old, new):
 swap("$('video').src = '/stream?t=' + Date.now()", "demo.play($('video'))")
 swap("$('video').removeAttribute('src')", "demo.stop()")
 swap("<title>ESP32 camera</title>", "<title>ESP32 camera, live demo</title>")
-swap("</style>", """.note{flex:1 1 100%;margin:0;padding:10px 16px;background:#1f3147;box-sizing:border-box;line-height:1.5}
-.note a{color:#9cf}.note p{margin:6px 0}.note ol{margin:0;padding-left:22px}.note li{margin:8px 0}
-.note form{display:inline-flex;flex-wrap:wrap;gap:4px;max-width:100%}.note input[type=text]{width:200px;margin:4px 0}
-</style>""")
-swap("<main>", NOTE + "\n<main>")
+swap('<link rel="icon" href="data:,">', """<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2315181c'/><circle cx='15' cy='17' r='10' fill='%23c9ced5'/><circle cx='15' cy='17' r='6' fill='%2315181c'/><circle cx='27' cy='6' r='2.5' fill='%23d3202b'/></svg>">""")
+swap("</head>", '<link href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@75..100,400..700&display=swap" rel="stylesheet"><link rel="stylesheet" href="theme.css"></head>')
+swap("<main>", HEAD + "\n<main>")
+swap('<img id="video" alt="Live camera picture">', '<div class="finder"><img id="video" alt="Live camera picture"></div>')
+swap("</aside>", "</aside>\n" + NOTE)
 swap("</body>", OPEN + "</body>")
 swap("<script>", f"<script>window.CONTROLS = {json.dumps(controls)}; window.VERSION = {json.dumps(version)};</script>\n<script src=\"demo.js\"></script>\n<script>")
 Path(__file__).with_name("index.html").write_text(page, encoding="utf-8", newline="\n")

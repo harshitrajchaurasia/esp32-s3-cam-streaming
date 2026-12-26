@@ -1,0 +1,19 @@
+/* A silver pocket camcorder: black viewfinder housing, grey plastic controls, one red record button. Demo only, the board serves the plain page. */
+:root { color-scheme: light; --shell: #c9ced5; --shell-light: #e3e7eb; --black: #15181c; --ink: #1c2127; --red: #d3202b; }
+body { min-height: 100vh; align-content: flex-start; gap: 1.4rem; padding: clamp(1rem, 3vw, 2.2rem); box-sizing: border-box; background: var(--shell); color: var(--ink); font: 400 1.02rem/1.45 Saira, system-ui, sans-serif; }
+header { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: .4rem 2.4rem; align-items: end; }
+h1 { margin: 0; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; font-stretch: 75%; line-height: 1; } header p { flex: 1 1 24rem; max-width: 44rem; margin: 0; } header a { color: inherit; font-weight: 600; }
+main { align-self: flex-start; padding: clamp(.7rem, 2vw, 1.4rem); border-radius: 2.2rem 2.2rem 5rem 2.2rem; background: var(--black); color: #eef2f5; }
+.finder { position: relative; display: inline-block; max-width: 100%; line-height: 0; border-radius: .9rem; overflow: hidden; }
+.finder::after { content: ""; position: absolute; inset: 6%; pointer-events: none; opacity: .85;
+  --m: linear-gradient(#fff 0 0); background: var(--m) 0 0 / 2.2rem 3px, var(--m) 0 0 / 3px 2.2rem, var(--m) 100% 0 / 2.2rem 3px, var(--m) 100% 0 / 3px 2.2rem, var(--m) 0 100% / 2.2rem 3px, var(--m) 0 100% / 3px 2.2rem, var(--m) 100% 100% / 2.2rem 3px, var(--m) 100% 100% / 3px 2.2rem; background-repeat: no-repeat; }
+#video { max-height: 68vh; border-radius: 0; } #info { margin: .9rem 0 .7rem; font-stretch: 85%; }
+button { border-radius: .7rem; padding: .65rem 1.1rem; font-weight: 600; font-stretch: 85%; } main button { background: #343a42; } main button:hover { background: #4a525c; }
+main #photo { background: #f4f6f8; color: var(--ink); } main #photo:hover { background: #fff; } main #record { border-radius: 2rem; padding-inline: 1.7rem; background: var(--red); } main #record:hover, main #record.live { background: #a90f1a; }
+aside { padding: 1.3rem 1.5rem; border-radius: 1.6rem; background: var(--shell-light); } aside button, aside button.quiet { background: #fff; color: var(--ink); border: 1px solid #98a1ac; } aside button:hover, aside button.quiet:hover { background: var(--ink); color: #fff; } aside > div:first-child { display: flex; gap: .4rem; } aside > div:first-child button { flex: 1; margin: 0; padding-inline: .3rem; }
+input[type=range], input[type=checkbox] { accent-color: var(--ink); } select, input[type=text], input[type=password] { padding: .5rem .6rem; border: 1px solid #98a1ac; border-radius: .6rem; background: #fff; color: var(--ink); } output { font-weight: 700; } details { border-top-color: #aeb6c0; } .off { opacity: .55; }
+button:focus-visible, summary:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #0a63c9; outline-offset: 2px; } main button:focus-visible { outline-color: #fff; }
+@media (max-width: 560px) { main { flex-basis: 100%; border-radius: 1.4rem 1.4rem 3rem 1.4rem; } }
+.note { flex: 1 1 100%; box-sizing: border-box; padding: 1.4rem clamp(1.1rem, 3vw, 2rem) 1.6rem; border-radius: 1.6rem; background: var(--shell-light); }
+.note h2 { margin: 0 0 .6rem; font-size: 1.7rem; font-stretch: 75%; } .note ol { max-width: 52rem; margin: 0; padding-left: 1.4rem; } .note li { margin: .7rem 0; } .note li::marker { font-weight: 700; } .note a { color: inherit; font-weight: 600; } .note small { font-size: .95rem; }
+.note button { background: var(--ink); color: #fff; } .note button:hover { background: #3a424c; } .note form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .4rem; max-width: 100%; } .note input[type=text] { width: 13rem; margin: 0; }
