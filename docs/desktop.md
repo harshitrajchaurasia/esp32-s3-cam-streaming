@@ -45,6 +45,8 @@ python -m pip install opencv-python numpy esptool certifi
 python esp32-s3-cam.py
 ```
 
+On an Intel Mac, use `opencv-python==4.12.0.88`. Newer versions there can't write video files.
+
 The first start of the packed programs takes a few seconds, because they unpack themselves.
 
 ## The menu

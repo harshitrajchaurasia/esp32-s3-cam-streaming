@@ -56,6 +56,6 @@ Use a 12 MHz camera clock if Wi-Fi is on, or 8 MHz to be safest. The usual 20 MH
 
 ## Good to know
 
-This was built and measured on one board. Three things are still unexplained: thin horizontal lines in some pictures, spells of very bad Wi-Fi that the app works around, and a 4-second freeze I saw in one session. All are described in [Troubleshooting](TROUBLESHOOTING.md), and [TODO.md](TODO.md) lists what's next. If you have the same board, reports of what you see are very welcome.
+This was built and measured on one board. Three things are still unexplained: thin horizontal lines in some pictures, spells of very bad Wi-Fi that the app can only soften, and a 4-second freeze I saw in one session. All are described in [Troubleshooting](TROUBLESHOOTING.md), and [TODO.md](TODO.md) lists what's next. If you have the same board, reports of what you see are very welcome.
 
 This is a personal project, not connected to Edgehax or Espressif. MIT licensed.

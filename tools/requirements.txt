@@ -1,5 +1,6 @@
 # for tools/camera.py and the executables made from it
-opencv-python-headless>=4.10,<5
+# newer versions for Intel Macs come without FFmpeg and cannot write video files
+opencv-python-headless==4.12.0.88
 numpy
 esptool>=5.1,<6
 certifi

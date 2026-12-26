@@ -130,10 +130,11 @@ Average brightness went from 75 to about 15 after setting contrast to 2 and back
 
 Cause: in the OV2640, brightness, contrast, colour strength and effect share registers, and the driver functions `set_brightness`, `set_contrast`, `set_saturation` and `set_special_effect` overwrite each other there. The app writes all four together in `applyLook()`. Check it with `tools/test_picture.py`.
 
-## Case 8: bad Wi-Fi spells (worked around, cause open)
+## Case 8: bad Wi-Fi spells (open)
 
 - Video drops below one picture per second, sends take 1 to 7 s, and pings to the board get lost. The router is fine. It can end by itself, once about 50 s after a restart.
 - Measured with UDP packets during one spell: 12 MHz mostly lost over 40%, 8 MHz lost none. But with the camera never started it also lost 37-100%, so the clock is not the only cause.
+- In a later spell 8 MHz did not help enough: video stayed at 3 pictures per second or less until it passed, within a minute or two. It came right after a restart, like most of the spells I saw.
 - Outside a spell, every clock from 6 to 20 MHz lost 2% or less.
 - Lower transmit power and a 20 MHz wide channel gave no clear improvement.
 - The app drops to 8 MHz when sending stalls, and tries the faster clock again after 2 minutes, then 4, up to 30. `clock` and `clock_drops` in `/status` show it.

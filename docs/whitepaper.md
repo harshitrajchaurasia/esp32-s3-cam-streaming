@@ -6,7 +6,7 @@ Harshit Chaurasia, December 2026
 
 A stock-style MJPEG stream on an ESP32-S3 CAM board ran at 1 to 5 pictures per second, even with a strong Wi-Fi signal. Two causes explained most of it. The camera's 20 MHz clock badly disturbed TCP traffic on this board, and the Arduino core allows only 5744 unconfirmed bytes per TCP connection. With a 12 MHz clock and a window of about 23 KB, the same hardware streams 800x600 at 10 to 15 pictures per second and 1600x1200 at about 5.
 
-Later tests showed that the clock is only part of it. The board sometimes goes through spells where most Wi-Fi packets are lost, and I don't know what starts or ends them. The app now works around them by slowing the camera clock.
+Later tests showed that the clock is only part of it. The board sometimes goes through spells where most Wi-Fi packets are lost, and I don't know what starts or ends them. The app now slows the camera clock during them, which helps only sometimes.
 
 Three problems remain open: the cause of those spells, thin horizontal lines in some pictures, and a 4-second freeze I never caught in the act.
 
@@ -102,7 +102,9 @@ To take video and TCP out of the picture, I wrote a small sketch that echoes UDP
 
 A few minutes later the spell was over, and every clock from 6 to 20 MHz lost 2% or less.
 
-Two things follow. A slower clock helped during the spell, so that's what the app does: when a picture takes far too long to send, it drops to 8 MHz and tries the faster clock again after a few minutes, waiting longer each time it fails. But the clock can't be the whole cause, because the board also lost packets with the camera never started. Limiting transmit power or using a narrower channel gave no clear improvement in a short test.
+A later spell was less kind: the app was already at 8 MHz, and video still ran at only 3 pictures per second. So 8 MHz can help, but it isn't a cure.
+
+Two things follow. A slower clock helped during the first spell, so that's what the app does: when a picture takes far too long to send, it drops to 8 MHz and tries the faster clock again after a few minutes, waiting longer each time it fails. But the clock can't be the whole cause, because the board also lost packets with the camera never started. Limiting transmit power or using a narrower channel gave no clear improvement in a short test.
 
 It also means the clock tables above describe the moment they were measured in. 20 MHz was bad on that day and harmless in the good period here.
 
